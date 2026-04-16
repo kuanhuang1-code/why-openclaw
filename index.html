@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why OpenClaw + Claude?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-card-hover: #1c2333;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-glow: rgba(88, 166, 255, 0.15);
+    --gradient-1: linear-gradient(135deg, #58a6ff 0%, #bc8cff 100%);
+    --gradient-2: linear-gradient(135deg, #3fb950 0%, #58a6ff 100%);
+    --gradient-3: linear-gradient(135deg, #f78166 0%, #d2a8ff 100%);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(13, 17, 23, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  nav .logo { font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+  nav .nav-links { display: flex; gap: 1.5rem; }
+  nav .nav-links a {
+    color: var(--text-muted); text-decoration: none; font-size: 0.875rem;
+    font-weight: 500; transition: color 0.2s;
+  }
+  nav .nav-links a:hover { color: var(--accent); }
+
+  @media (max-width: 640px) {
+    nav .nav-links { display: none; }
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 5rem 1.5rem;
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-top: 64px;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -20%; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(88,166,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--accent-glow);
+    border: 1px solid rgba(88,166,255,0.2);
+    border-radius: 50px;
+    padding: 0.4rem 1.2rem;
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+  .hero p {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    color: var(--text-muted);
+    max-width: 600px;
+    font-weight: 300;
+  }
+  .hero .scroll-hint {
+    margin-top: 3rem;
+    animation: bounce 2s infinite;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+  }
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+  }
+
+  /* ── SECTION HEADINGS ── */
+  .section-label {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    background: var(--accent-glow);
+    border: 1px solid rgba(88,166,255,0.2);
+    border-radius: 4px;
+    padding: 0.25rem 0.75rem;
+    margin-bottom: 1rem;
+  }
+  h2 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+  h2 .emoji { margin-right: 0.5rem; }
+  .section-desc {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    max-width: 700px;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  /* ── CARDS ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(88,166,255,0.3);
+    background: var(--bg-card-hover);
+  }
+  .card .card-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  /* ── ANALOGY BOX ── */
+  .analogy {
+    margin-top: 2rem;
+    background: linear-gradient(135deg, rgba(88,166,255,0.08), rgba(188,140,255,0.08));
+    border: 1px solid rgba(88,166,255,0.15);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .analogy .analogy-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .analogy em { color: var(--accent); font-style: normal; font-weight: 500; }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .stat {
+    flex: 1;
+    min-width: 140px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .stat .stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: var(--gradient-2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+  }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow-section { padding-bottom: 3rem; }
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 2.5rem 0;
+    position: relative;
+  }
+  .flow-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.25rem 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    min-width: 130px;
+    max-width: 160px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+  .flow-node:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .flow-node .flow-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .flow-node .flow-label { font-size: 0.85rem; font-weight: 600; }
+  .flow-node .flow-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.2rem; }
+  .flow-arrow {
+    font-size: 1.5rem;
+    color: var(--accent);
+    padding: 0 0.4rem;
+    flex-shrink: 0;
+    animation: pulse-arrow 2s infinite;
+  }
+  @keyframes pulse-arrow {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  @media (max-width: 768px) {
+    .flow-diagram { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); padding: 0.3rem 0; }
+  }
+
+  .flow-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .flow-legend-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .flow-legend-item .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── USE CASES ── */
+  .use-case-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .use-case {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .use-case:hover {
+    border-color: rgba(88,166,255,0.3);
+    transform: translateX(4px);
+  }
+  .use-case .uc-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 0.15rem; }
+  .use-case .uc-prompt {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.3rem;
+  }
+  .use-case .uc-prompt code {
+    background: rgba(88,166,255,0.1);
+    color: var(--accent);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.85rem;
+  }
+  .use-case .uc-result {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+  .use-case .uc-result span {
+    color: #3fb950;
+    font-weight: 500;
+  }
+
+  /* ── COMPARISON TABLE ── */
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  thead th {
+    background: var(--bg-card);
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  thead th:first-child { border-radius: 12px 0 0 0; }
+  thead th:last-child { border-radius: 0 12px 0 0; }
+  tbody td {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--bg-card-hover); }
+  td:first-child { font-weight: 500; }
+  .yes { color: #3fb950; font-weight: 600; }
+  .no { color: var(--text-muted); }
+  .highlight-col { background: rgba(88,166,255,0.04); }
+
+  /* ── MAC MINI STATS ── */
+  .mini-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  @media (max-width: 600px) {
+    .mini-compare { grid-template-columns: 1fr; }
+  }
+  .mini-card {
+    border-radius: 14px;
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+  }
+  .mini-card.good {
+    background: linear-gradient(135deg, rgba(63,185,80,0.06), rgba(88,166,255,0.06));
+    border-color: rgba(63,185,80,0.2);
+  }
+  .mini-card.bad {
+    background: var(--bg-card);
+    border-color: var(--border);
+  }
+  .mini-card h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+  .mini-card ul { list-style: none; }
+  .mini-card li {
+    padding: 0.35rem 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .mini-card li .check { color: #3fb950; }
+  .mini-card li .cross { color: #f85149; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+  footer .footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  footer a:hover { opacity: 0.8; }
+  footer .footer-note {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* ── ALTERNATIVE NOTE ── */
+  .alt-note {
+    margin-top: 2rem;
+    padding: 1rem 1.5rem;
+    background: rgba(210, 168, 255, 0.05);
+    border: 1px solid rgba(210, 168, 255, 0.15);
+    border-radius: 10px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .alt-note strong { color: #d2a8ff; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">🐾 OpenClaw</div>
+  <div class="nav-links">
+    <a href="#claude">Claude</a>
+    <a href="#openclaw">OpenClaw</a>
+    <a href="#macmini">Mac Mini</a>
+    <a href="#how">How It Works</a>
+    <a href="#usecases">Use Cases</a>
+    <a href="#compare">Comparison</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">✨ Explained for Humans</div>
+  <h1>Why OpenClaw + Claude?</h1>
+  <p>A personal AI assistant that never sleeps — running on a tiny Mac Mini</p>
+  <div class="scroll-hint">↓</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHAT IS CLAUDE -->
+<section id="claude">
+  <div class="fade-in">
+    <div class="section-label">The Brain</div>
+    <h2><span class="emoji">🧠</span> What is Claude?</h2>
+    <p class="section-desc">
+      Claude is an AI model by Anthropic — widely regarded as one of the smartest, safest AI models available today. It's the "brain" of the operation.
+    </p>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">💬</span>
+        <h3>Reasons &amp; Writes</h3>
+        <p>Claude can answer complex questions, write code, draft emails, analyze documents, and help with nearly any knowledge task.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌐</span>
+        <h3>Lives in a Browser</h3>
+        <p>On its own, Claude lives in a browser tab. Close the tab and the conversation is gone. It has no persistence beyond the session.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🔒</span>
+        <h3>Safety-First Design</h3>
+        <p>Built by Anthropic with safety at its core. It's designed to be helpful, harmless, and honest — making it ideal for a personal assistant.</p>
+      </div>
+    </div>
+    <div class="analogy">
+      <span class="analogy-icon">💡</span>
+      <div>Think of Claude as <em>a brilliant employee who gets amnesia every time they go home</em>. Incredibly capable while you're talking — but starts from scratch next time.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHAT IS OPENCLAW -->
+<section id="openclaw">
+  <div class="fade-in">
+    <div class="section-label">The Body</div>
+    <h2><span class="emoji">🐾</span> What is OpenClaw?</h2>
+    <p class="section-desc">
+      OpenClaw is a self-hosted gateway — the "body" that gives Claude persistence, tools, and always-on presence. It turns a chatbot into a real assistant.
+    </p>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">📱</span>
+        <h3>Multi-Platform</h3>
+        <p>Connects Claude to Telegram, WhatsApp, Discord, Signal, Slack — wherever you already message.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🧠</span>
+        <h3>Persistent Memory</h3>
+        <p>Remembers past conversations, learns your preferences, and maintains context across sessions and days.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🛠️</span>
+        <h3>Real Tools</h3>
+        <p>Browse the web, run code, manage files, set reminders, integrate with APIs — Claude can actually <em>do</em> things.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">⏰</span>
+        <h3>Always On</h3>
+        <p>Runs 24/7 as a background service. It's there when you need it — at 3am, on vacation, whenever.</p>
+      </div>
+    </div>
+    <div class="analogy">
+      <span class="analogy-icon">💡</span>
+      <div>Think of OpenClaw as <em>giving that brilliant employee a desk, a phone, and a filing cabinet</em>. Now they have a workspace, a way to reach you, and somewhere to store everything they learn.</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-value">345k+</div>
+        <div class="stat-label">GitHub Stars ⭐</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">MIT</div>
+        <div class="stat-label">Open Source License</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">24/7</div>
+        <div class="stat-label">Always Running</div>
+      </div>
+    </div>
+    <div class="alt-note">
+      <strong>📌 Worth knowing:</strong> There are alternatives — <strong>Hermes Agent</strong> by Nous Research takes a similar approach with a different, research-driven architecture (~22k stars). Smaller community but interesting if you like cutting-edge AI research.
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHY MAC MINI -->
+<section id="macmini">
+  <div class="fade-in">
+    <div class="section-label">The Hardware</div>
+    <h2><span class="emoji">🖥️</span> Why Mac Mini?</h2>
+    <p class="section-desc">
+      You need something to run OpenClaw 24/7. The Mac Mini M4 is basically purpose-built for this — absurdly efficient, dead silent, and tiny.
+    </p>
+    <div class="mini-compare">
+      <div class="mini-card good">
+        <h3>🍎 Mac Mini M4</h3>
+        <ul>
+          <li><span class="check">✓</span> 3–5W idle (less than a nightlight!)</li>
+          <li><span class="check">✓</span> ~$3–5/year electricity to run 24/7</li>
+          <li><span class="check">✓</span> Completely silent at idle</li>
+          <li><span class="check">✓</span> Fits behind a monitor or on a shelf</li>
+          <li><span class="check">✓</span> macOS is Unix-based — perfect for servers</li>
+          <li><span class="check">✓</span> Apple Silicon is incredibly efficient</li>
+        </ul>
+      </div>
+      <div class="mini-card bad">
+        <h3>🖥️ Typical PC</h3>
+        <ul>
+          <li><span class="cross">✗</span> 30–80W idle power draw</li>
+          <li><span class="cross">✗</span> ~$30–70/year in electricity</li>
+          <li><span class="cross">✗</span> Fan noise, even at idle</li>
+          <li><span class="cross">✗</span> Bulky tower or mini-tower</li>
+          <li><span class="cross">✗</span> Windows needs extra setup for server tasks</li>
+          <li><span class="cross">✗</span> x86 chips run hotter and less efficient</li>
+        </ul>
+      </div>
+    </div>
+    <div class="analogy">
+      <span class="analogy-icon">⚡</span>
+      <div>The Mac Mini draws <em>less power than a phone charger</em>. It's the perfect always-on AI agent server — silent, efficient, and forgettably small.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="flow-section">
+  <div class="fade-in">
+    <div class="section-label">Architecture</div>
+    <h2><span class="emoji">🔄</span> How It All Works Together</h2>
+    <p class="section-desc">
+      The pieces fit together simply. You message from your phone → OpenClaw routes it → Claude thinks → you get a reply.
+    </p>
+
+    <div class="flow-diagram">
+      <div class="flow-node">
+        <span class="flow-icon">📱</span>
+        <span class="flow-label">You</span>
+        <span class="flow-sub">Your phone</span>
+      </div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node">
+        <span class="flow-icon">💬</span>
+        <span class="flow-label">Messaging App</span>
+        <span class="flow-sub">Telegram / WhatsApp</span>
+      </div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node" style="border-color: rgba(88,166,255,0.3); box-shadow: 0 0 20px var(--accent-glow);">
+        <span class="flow-icon">🐾</span>
+        <span class="flow-label">OpenClaw</span>
+        <span class="flow-sub">On your Mac Mini</span>
+      </div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node">
+        <span class="flow-icon">🧠</span>
+        <span class="flow-label">Claude API</span>
+        <span class="flow-sub">Cloud intelligence</span>
+      </div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node">
+        <span class="flow-icon">✅</span>
+        <span class="flow-label">Response</span>
+        <span class="flow-sub">Back to your phone</span>
+      </div>
+    </div>
+
+    <div class="flow-legend">
+      <div class="flow-legend-item">
+        <span class="dot" style="background: var(--accent);"></span>
+        <span><strong>Claude</strong> = the intelligence (cloud API)</span>
+      </div>
+      <div class="flow-legend-item">
+        <span class="dot" style="background: #3fb950;"></span>
+        <span><strong>OpenClaw</strong> = the infrastructure (your Mac Mini)</span>
+      </div>
+      <div class="flow-legend-item">
+        <span class="dot" style="background: #d2a8ff;"></span>
+        <span><strong>Mac Mini</strong> = always on, silent, efficient</span>
+      </div>
+      <div class="flow-legend-item">
+        <span class="dot" style="background: #f78166;"></span>
+        <span><strong>Your phone</strong> = message from anywhere</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- USE CASES -->
+<section id="usecases">
+  <div class="fade-in">
+    <div class="section-label">Real Examples</div>
+    <h2><span class="emoji">✨</span> What Can It Actually Do?</h2>
+    <p class="section-desc">
+      This isn't theoretical. Here are things you can actually say to your AI assistant — and it'll just... do them.
+    </p>
+    <div class="use-case-list">
+      <div class="use-case">
+        <span class="uc-icon">⏰</span>
+        <div>
+          <div class="uc-prompt"><code>"Hey, remind me to call the dentist at 3pm"</code></div>
+          <div class="uc-result"><span>→</span> Sets a real reminder, pings you on Telegram at 3pm sharp</div>
+        </div>
+      </div>
+      <div class="use-case">
+        <span class="uc-icon">📄</span>
+        <div>
+          <div class="uc-prompt"><code>"Summarize this article"</code></div>
+          <div class="uc-result"><span>→</span> Browses the web, reads the full article, sends back a clean summary</div>
+        </div>
+      </div>
+      <div class="use-case">
+        <span class="uc-icon">🧠</span>
+        <div>
+          <div class="uc-prompt"><code>"What did we talk about last week?"</code></div>
+          <div class="uc-result"><span>→</span> Searches its memory and gives you the context — no scrolling through chats</div>
+        </div>
+      </div>
+      <div class="use-case">
+        <span class="uc-icon">💻</span>
+        <div>
+          <div class="uc-prompt"><code>"Build me a website for my photography portfolio"</code></div>
+          <div class="uc-result"><span>→</span> Writes the code, creates the files, can even deploy it for you</div>
+        </div>
+      </div>
+      <div class="use-case">
+        <span class="uc-icon">📅</span>
+        <div>
+          <div class="uc-prompt"><code>"Check my calendar — am I free Thursday?"</code></div>
+          <div class="uc-result"><span>→</span> Integrates with your calendar, tells you what's booked and what's open</div>
+        </div>
+      </div>
+      <div class="use-case">
+        <span class="uc-icon">📬</span>
+        <div>
+          <div class="uc-prompt">Proactive mode — no prompt needed</div>
+          <div class="uc-result"><span>→</span> Checks your email, alerts you about important stuff, monitors what you care about</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- COMPARISON -->
+<section id="compare">
+  <div class="fade-in">
+    <div class="section-label">Comparison</div>
+    <h2><span class="emoji">⚖️</span> Why Not Just Use the Browser?</h2>
+    <p class="section-desc">
+      "Can't I just use ChatGPT or Claude in a browser?" Sure — but here's what you're missing.
+    </p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>ChatGPT / Claude Web</th>
+            <th class="highlight-col">OpenClaw + Claude</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Memory across sessions</td>
+            <td class="no">Limited</td>
+            <td class="highlight-col yes">Full persistent memory</td>
+          </tr>
+          <tr>
+            <td>Reach you on your phone</td>
+            <td class="no">No — you go to it</td>
+            <td class="highlight-col yes">Yes — it comes to you</td>
+          </tr>
+          <tr>
+            <td>Always on</td>
+            <td class="no">No</td>
+            <td class="highlight-col yes">Yes, 24/7</td>
+          </tr>
+          <tr>
+            <td>Multi-platform</td>
+            <td class="no">Browser only</td>
+            <td class="highlight-col yes">Telegram, WhatsApp, Discord, etc.</td>
+          </tr>
+          <tr>
+            <td>Custom tools</td>
+            <td class="no">No</td>
+            <td class="highlight-col yes">Unlimited — web, code, files, APIs</td>
+          </tr>
+          <tr>
+            <td>Proactive</td>
+            <td class="no">No</td>
+            <td class="highlight-col yes">Reminders, alerts, monitoring</td>
+          </tr>
+          <tr>
+            <td>Self-hosted / private</td>
+            <td class="no">No — your data on their servers</td>
+            <td class="highlight-col yes">Yes — your data stays yours</td>
+          </tr>
+          <tr>
+            <td>Cost</td>
+            <td class="no">$20/mo subscription</td>
+            <td class="highlight-col yes">API costs only (~$5–30/mo)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="https://github.com/openclaw/openclaw" target="_blank">GitHub</a>
+    <a href="https://docs.openclaw.ai" target="_blank">Documentation</a>
+    <a href="https://openclaw.ai" target="_blank">Website</a>
+  </div>
+  <div>Built to explain OpenClaw to friends who don't get it yet 😄</div>
+  <div class="footer-note">Made with 🐾 and Claude</div>
+</footer>
+
+<script>
+  // ── Scroll-based fade-in ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // ── Smooth nav shrink on scroll ──
+  const nav = document.querySelector('nav');
+  let lastScroll = 0;
+  window.addEventListener('scroll', () => {
+    const currentScroll = window.pageYOffset;
+    if (currentScroll > 100) {
+      nav.style.borderBottomColor = 'rgba(48,54,61,0.8)';
+    } else {
+      nav.style.borderBottomColor = 'rgba(48,54,61,0.3)';
+    }
+    lastScroll = currentScroll;
+  });
+
+  // ── Stagger card animations ──
+  document.querySelectorAll('.card-grid').forEach(grid => {
+    const cards = grid.querySelectorAll('.card');
+    const cardObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }, i * 100);
+          cardObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    cards.forEach(card => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(20px)';
+      card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      cardObserver.observe(card);
+    });
+  });
+
+  // ── Stagger use-case animations ──
+  const useCases = document.querySelectorAll('.use-case');
+  const ucObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const index = Array.from(useCases).indexOf(entry.target);
+        setTimeout(() => {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateX(0)';
+        }, index * 80);
+        ucObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  useCases.forEach(uc => {
+    uc.style.opacity = '0';
+    uc.style.transform = 'translateX(-20px)';
+    uc.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    ucObserver.observe(uc);
+  });
+
+  // ── Flow node sequential highlight ──
+  const flowNodes = document.querySelectorAll('.flow-node');
+  const flowObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        flowNodes.forEach((node, i) => {
+          setTimeout(() => {
+            node.style.opacity = '1';
+            node.style.transform = 'scale(1)';
+          }, i * 150);
+        });
+        flowObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  flowNodes.forEach(node => {
+    node.style.opacity = '0';
+    node.style.transform = 'scale(0.9)';
+    node.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+  });
+
+  if (flowNodes.length > 0) {
+    flowObserver.observe(flowNodes[0].parentElement);
+  }
+</script>
+
+</body>
+</html>
